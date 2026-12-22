@@ -1,0 +1,8 @@
+.venv/
+.idea/
+app/raw_data/
+app/static/img/
+tests/
+scripts/
+.env*
+staticfiles/

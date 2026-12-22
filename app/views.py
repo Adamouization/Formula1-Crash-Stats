@@ -1,97 +1,51 @@
-import os
+import csv
+import json
+from functools import lru_cache
+from pathlib import Path
 
-from app import app
-from flask import render_template
+from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
+from django.shortcuts import render
+from django.views.decorators.http import require_safe
 
-from .models import FormulaOneDNFParser
-
-
-@app.route('/')
-@app.route('/index')
-def index() -> str:
-    raw_data = list()
-    categories = list()
-    ret_series = list()
-    nc_series = list()
-    dnq_series = list()
-    dnpq_series = list()
-    dsq_series = list()
-    dns_series = list()
-    dnp_series = list()
-    ex_series = list()
-    wd_series = list()
-    total_dnf_series = list()
-    total_classified_finish_series = list()
-    total_race_entries_series = list()
-
-    # Get path to raw HTML data files
-    raw_data_files_path = os.path.join(app.root_path, 'raw_data')
-
-    # Check path is correct
-    if os.path.exists(raw_data_files_path):
-
-        # Loop through each file
-        for filename in sorted(os.listdir(raw_data_files_path)):
-
-            # Pars each line in file
-            parser = FormulaOneDNFParser()
-            with open(os.path.join(raw_data_files_path, filename), 'r') as file:
-                for line in file:
-                    parser.feed(line)
-            season_data = parser.get_dnf_stats_json()
-
-            # Save season year from filename
-            season_data['season'] = filename
-
-            # Save all extracted data in 1 go
-            raw_data.append(season_data)
-
-            # Save individual data pieces for chart
-            categories.append(filename)
-            ret_series.append(parser.get_ret())
-            nc_series.append(parser.get_nc())
-            dnq_series.append(parser.get_dnq())
-            dnpq_series.append(parser.get_dnpq())
-            dsq_series.append(parser.get_dsq())
-            dns_series.append(parser.get_dns())
-            dnp_series.append(parser.get_dnp())
-            ex_series.append(parser.get_ex())
-            wd_series.append(parser.get_wd())
-            total_dnf_series.append(parser.get_total_dnf())
-            total_classified_finish_series.append(parser.get_classified_finish())
-            total_race_entries_series.append(parser.get_total_entries())
-    else:
-        print("The following path does not exist: {}".format(raw_data_files_path))
-
-    return render_template(
-        'index.html',
-        raw_data=raw_data,
-        categories=categories,
-        ret_series=ret_series,
-        nc_series=nc_series,
-        dnq_series=dnq_series,
-        dnpq_series=dnpq_series,
-        dsq_series=dsq_series,
-        dns_series=dns_series,
-        dnp_series=dnp_series,
-        ex_series=ex_series,
-        wd_series=wd_series,
-        total_dnf_series=total_dnf_series,
-        total_classified_finish_series=total_classified_finish_series,
-        total_race_entries_series=total_race_entries_series
-    )
+DATA = Path(__file__).with_name("data")
 
 
-@app.route('/help')
-def help_page() -> str:
-    return render_template('help.html')
+@lru_cache(maxsize=2)
+def load(name):
+    return json.loads((DATA / f"{name}.json").read_text(encoding="utf-8"))
 
 
-@app.route('/about')
-def about_page() -> str:
-    return render_template('about.html')
+@require_safe
+def explorer(request):
+    archive = load("summary")
+    seasons = archive["seasons"]
+    totals = {k: f"{sum(s[k] for s in seasons):,}" for k in ("races", "dnf", "crashes")}
+    rows = [{**s, "average": s["dnf"] / s["races"]} for s in seasons]
+    return render(request, "index.html", {**archive, "seasons": rows, "totals": totals})
 
 
-@app.route('/privacy')
-def privacy_page() -> str:
-    return render_template('privacy.html')
+@require_safe
+def season(request, year):
+    records = load("details").get(str(year))
+    if records is None:
+        raise Http404
+    return JsonResponse({"year": year, "records": records})
+
+
+@require_safe
+def download(request):
+    seasons = load("summary")["seasons"]
+    first, last = seasons[0]["year"], seasons[-1]["year"]
+    try:
+        start = int(request.GET.get("from", first))
+        end = int(request.GET.get("to", last))
+        if not first <= start <= end <= last:
+            raise ValueError
+    except ValueError:
+        return HttpResponseBadRequest("Invalid season range")
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="dnf-{start}-{end}.csv"'
+    writer = csv.DictWriter(response, fieldnames=seasons[0].keys())
+    writer.writeheader()
+    writer.writerows(s for s in seasons if start <= s["year"] <= end)
+    return response

@@ -1,0 +1,59 @@
+name: Build and test
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.24"
+
+      - name: Install locked dependencies
+        run: |
+          uv python install
+          uv sync --locked
+
+      - name: Run Django checks and tests
+        run: |
+          uv run --locked manage.py check
+          uv run --locked manage.py test
+
+      - name: Build static files
+        run: uv run --locked manage.py collectstatic --noinput
+
+      - name: Check production settings and smoke-test the build
+        env:
+          DJANGO_DEBUG: "0"
+          DJANGO_ALLOWED_HOSTS: localhost
+          DJANGO_SECRET_KEY: ci-only-placeholder-for-django-deployment-checks-0123456789
+        run: |
+          uv run --locked manage.py check --deploy
+          test -s staticfiles/archive.css
+          test -s staticfiles/archive.js
+          test -s staticfiles/car.svg
+          uv run --locked python - <<'PY'
+          from django.test import RequestFactory
+
+          from app.wsgi import application
+
+          request = RequestFactory().get("/", secure=True, HTTP_HOST="localhost")
+          statuses = []
+          response = application(request.environ, lambda status, headers: statuses.append(status))
+          try:
+              body = b"".join(response)
+          finally:
+              response.close()
+          assert statuses == ["200 OK"], statuses
+          assert b"DNF Archive" in body
+          assert b"/static/archive.css" in body
+          PY

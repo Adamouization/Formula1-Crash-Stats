@@ -1,147 +1,112 @@
-{% extends "base.html" %}
-
-{% block content %}
-
-<div class="welcome-text">
-    <p>
-        This website parses the HTML source code of each Wikipedia page for every Formula 1 season in order to
-        gather data about the DNFs that occurred throughout the seasons.
-    </p>
-    <p>
-        Please note that this website is still being developed as I am working on collecting more data through the
-        parser and exploring new methods to display it in more meaningful charts and tables. For a better
-        experience, please visit the website on a desktop device rather than a mobile device.
-    </p>
-    <p>
-        If you have any suggestions or critiques, or if you experienced bugs, please post them <a target="_blank"
-                                                                                                  href="https://github.com/Adamouization/Formula1-Crash-Stats/issues/new">here</a>.
-    </p>
-</div>
-
-<br>
-<hr class="shadow">
-<br>
-
-<div id="main_chart"></div>
-
-<br><hr class="shadow"><br>
-
-<table id="raw_data_table" class="stripe hover row-border order-column cell-border">
-    <thead>
-        <tr>
-            <th>Season</th>
-            <th>Retirements</th>
-            <th>NC</th>
-            <th>DNQ</th>
-            <th>DNPQ</th>
-            <th>DSQ</th>
-            <th>DNS</th>
-            <th>DNP</th>
-            <th>Exclusions</th>
-            <th>WD</th>
-            <th>Total DNF</th>
-            <th>Total Classified finishes</th>
-            <th>Total race entries</th>
-        </tr>
-    </thead>
-    <tbody class="table-body">
-        {% for resp in raw_data %}
-        <tr>
-            <td class="season-cell">{{ resp.season }}</td>
-            <td>{{ resp.ret }}</td>
-            <td>{{ resp.nc }}</td>
-            <td>{{ resp.dnq }}</td>
-            <td>{{ resp.dnpq }}</td>
-            <td>{{ resp.dsq }}</td>
-            <td>{{ resp.dns }}</td>
-            <td>{{ resp.dnp }}</td>
-            <td>{{ resp.ex }}</td>
-            <td>{{ resp.wd }}</td>
-            <td class="total-dnf-cell">{{ resp.total_dnf }}</td>
-            <td>{{ resp.total_classified_finish }}</td>
-            <td>{{ resp.total_race_entries }}</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-<br>
-
-<script>
-    Highcharts.chart('main_chart', {
-        credits: false,
-        title: {
-            text: '1950-2018'
-        },
-        chart: {
-            type: 'line',
-            zoomType: 'x'
-        },
-        yAxis: {
-            title: {
-                text: 'Occurrences'
-            }
-        },
-        responsive: {
-            rules: [
-                {
-                    condition: {
-                        maxWidth: 500
-                    },
-                    chartOptions: {
-                        legend: {
-                            layout: 'horizontal',
-                            align: 'center',
-                            verticalAlign: 'bottom'
-                        }
-                    }
-                }
-            ]
-        },
-        series: [
-            {
-                name: 'Ret',
-                data: {{ ret_series }}
-            },
-            {
-                name: 'NC',
-                data: {{ nc_series }}
-            },
-            {
-                name: 'DNQ',
-                data: {{ dnq_series }}
-            },
-            {
-                name: 'DNPQ',
-                data: {{ dnpq_series }}
-            },
-            {
-                name: 'DSQ',
-                data: {{ dsq_series }}
-            },
-            {
-                name: 'DNS',
-                data: {{ dns_series }}
-            },
-            {
-                name: 'DNP',
-                data: {{ dnp_series }}
-            },
-            {
-                name: 'Ex',
-                data: {{ ex_series }}
-            },
-            {
-                name: 'WD',
-                data: {{ wd_series }}
-            },
-        ],
-        xAxis: {
-            categories: {{ categories|safe }}
-        }
-
-    });
-</script>
-
-<script>initialiseDatatable();</script>
-
-{% endblock %}
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formula 1 Crash Stats · DNF Archive</title>
+  <meta name="description" content="Explore Formula 1 crash retirements, spins and other DNFs season by season, from 1950 through 2026. Inspect each retirement by driver, race and reason.">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="{% static 'dnf-icon.svg' %}">
+  <link rel="stylesheet" href="{% static 'archive.css' %}">
+  <script defer src="{% static 'archive.js' %}"></script>
+</head>
+<body>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="/" aria-label="DNF Archive"><img src="{% static 'dnf.svg' %}" alt="DNF">ARCHIVE</a>
+      <a class="navlink active" href="#explorer">Explorer</a>
+      <a class="navlink" href="#seasons">Season data</a>
+      <a href="#methodology">Methodology</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <img class="car" src="{% static 'car.svg' %}" alt="">
+      <div class="kicker"><i></i> WORLD CHAMPIONSHIP &nbsp; / &nbsp; 1950–2026</div>
+      <h1>FORMULA 1 <em>CRASH STATS</em></h1>
+      <div class="numbers">
+        <span><b>{{ seasons|length }}</b> seasons</span>
+        <span><b>{{ totals.races }}</b> races</span>
+        <span><b>{{ totals.dnf }}</b> DNFs</span>
+        <span><b>{{ totals.crashes }}</b> crash DNFs</span>
+      </div>
+    </section>
+    <section class="panel" id="explorer">
+      <div class="toolbar">
+        <h2>DNFs by season</h2>
+        <div class="modes" role="group" aria-label="Chart metric">
+          <button aria-pressed="true" data-metric="total">Total</button>
+          <button aria-pressed="false" data-metric="race">Per race</button>
+        </div>
+        <div class="range">
+          <select id="start" aria-label="First season"></select>–<select id="end" aria-label="Last season"></select>
+          <button id="reset" hidden>Reset</button>
+        </div>
+      </div>
+      <div class="legend">
+        <button data-group="crashes" aria-pressed="true">Crashes</button>
+        <button data-group="spins" aria-pressed="true">Spins</button>
+        <button data-group="other" aria-pressed="true">Other DNFs</button>
+        <button id="trend" aria-pressed="false">5-year average</button>
+      </div>
+      <div id="chart" role="group" aria-label="Season totals. Arrow keys move between years, Enter opens details."></div>
+      <div class="footnote">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3l6 17 3-7 7-3Z M14 14l6 6"/></svg>Select a bar for driver &amp; race details</span>
+        <strong id="peak"></strong>
+      </div>
+      <noscript>Enable JavaScript for the chart and filters. All seasons are listed below.</noscript>
+    </section>
+    <section class="panel" id="seasons">
+      <div class="toolbar">
+        <h2>Season data <small id="count">{{ seasons|length }}</small></h2>
+        <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input id="year" type="search" inputmode="numeric" maxlength="4" placeholder="Find season" aria-label="Find season">
+        </label>
+      </div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Season statistics">
+        <table>
+          <thead><tr>
+            <th aria-sort="descending"><button data-key="year">Season</button></th>
+            <th><button data-key="races">Races</button></th>
+            <th><button data-key="dnf">DNFs</button></th>
+            <th><button data-key="crashes">Crashes</button></th>
+            <th><button data-key="spins">Spins</button></th>
+            <th><button data-key="other">Other DNFs</button></th>
+            <th><button data-key="average">DNFs / race</button></th>
+            <th><button data-key="classified">Classified</button></th>
+          </tr></thead>
+          <tbody>{% for s in seasons reversed %}
+            <tr><td>{{ s.year }}</td><td>{{ s.races }}</td><td>{{ s.dnf }}</td><td>{{ s.crashes }}</td><td>{{ s.spins }}</td><td>{{ s.other }}</td><td>{{ s.average|floatformat:2 }}</td><td>{{ s.classified }}</td></tr>
+          {% endfor %}</tbody>
+        </table>
+      </div>
+      <div class="pager"><span id="results" aria-live="polite"></span><button id="prev">Previous</button><button id="next">Next</button></div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>Adapted from <a href="https://github.com/f1db/f1db/releases/tag/{{ version }}">F1DB {{ version }}</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
+    <a href="#methodology">Methodology</a>
+    <a href="https://github.com/Adamouization/Formula1-Crash-Stats">GitHub ↗</a>
+  </footer>
+  <dialog id="methodology" aria-labelledby="method-title">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h2 id="method-title">Methodology</h2>
+    <p>Each DNF is one driver result marked “DNF” by <a href="https://github.com/f1db/f1db/releases/tag/{{ version }}">F1DB {{ version }}</a>. We grouped and counted those results across {{ totals.races }} championship races from 1950 through Abu Dhabi 2026, including the Indianapolis 500 when it counted for the championship. Sprints are excluded.</p>
+    <h3>What counts as a crash?</h3>
+    <p>Accident, collision, damage from either, fatal accidents or collisions, and formation-lap accidents. A collision that retires two drivers counts twice. Shared drives count per result. A driver with a numeric classification is excluded from DNFs even if they stopped early.</p>
+    <p>“Spin” and “Spun off” are separate. Other DNFs include mechanical issues, withdrawals and 25 results without a reason. NC, DSQ, DNS, DNQ, DNPQ, DNP and EX are separate CSV columns for unclassified, disqualified, non-starting, non-qualifying, non-prequalifying, non-practising and excluded results.</p>
+    <h3>Reading the chart</h3>
+    <p>Toggle causes to isolate a series. Per race divides the selected DNFs by the season’s race count. The line averages five consecutive season values ending in each year, including earlier years outside the view. The table follows the selected date range and includes every cause.</p>
+    <p>Data adapted under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Independent project by <a href="https://adam.jaamour.com/">Adam Jaamour</a>. No analytics or tracking cookies in the app.</p>
+  </dialog>
+  <dialog id="details" aria-labelledby="season-title">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h2 id="season-title"></h2><p></p>
+    <div id="statuses"></div>
+    <div class="adjacent"><button id="earlier">← Previous season</button><button id="later">Next season →</button></div>
+    <input type="search" placeholder="Find driver, race or reason" aria-label="Find driver, race or reason">
+    <div id="drivers" aria-live="polite"></div>
+  </dialog>
+  {{ seasons|json_script:"data" }}
+</body>
+</html>

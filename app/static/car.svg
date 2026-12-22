@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 850 290">
+ <defs>
+  <linearGradient id="red" x2=".2" y2="1">
+   <stop stop-color="#ffb9a5"/><stop offset=".09" stop-color="#ff5a42"/><stop offset=".39" stop-color="#f72a21"/><stop offset=".7" stop-color="#ba0b11"/><stop offset="1" stop-color="#49050b"/>
+  </linearGradient>
+  <linearGradient id="carbon" x2="0" y2="1">
+   <stop stop-color="#666976"/><stop offset=".23" stop-color="#21222a"/><stop offset=".7" stop-color="#08090c"/><stop offset="1" stop-color="#333642"/>
+  </linearGradient>
+  <linearGradient id="fade"><stop stop-color="#ff3832" stop-opacity="0"/><stop offset="1" stop-color="#ff3832"/></linearGradient>
+  <radialGradient id="rubber" cx=".55" cy=".38" r=".65">
+   <stop offset=".55" stop-color="#070709"/><stop offset=".75" stop-color="#1e1e25"/><stop offset=".9" stop-color="#08090c"/><stop offset="1" stop-color="#000"/>
+  </radialGradient>
+  <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.25" fill="#ff4e3e"/></pattern>
+  <pattern id="vents" width="9" height="20" patternUnits="userSpaceOnUse" patternTransform="skewX(-28)"><path fill="#550108" d="M1 0h5v18H1z"/></pattern>
+  <g id="wheel">
+   <circle r="72" fill="url(#rubber)" stroke="#3f3c40"/>
+   <path d="M-69-15A71 71 0 0 1 61-36" fill="none" stroke="#979199" stroke-width="2"/>
+   <circle r="58" fill="none" stroke="#e12b23" stroke-width="4" stroke-dasharray="49 6 75 52"/>
+   <circle r="46" fill="#08080b" stroke="#41414b" stroke-width="3"/>
+   <circle r="41" fill="url(#carbon)" stroke="#111216" stroke-width="4"/>
+   <circle r="34" fill="#101116" stroke="#35353d" stroke-width="2"/>
+   <circle r="26" fill="none" stroke="#28292f" stroke-width="11" stroke-dasharray="2 3"/>
+   <circle r="15" fill="url(#carbon)" stroke="#050608" stroke-width="6"/>
+   <circle r="7" fill="#050508" stroke="#8d9096" stroke-width="2"/>
+  </g>
+ </defs>
+ <!-- Offset speed lines, stippled air and kerb stripes -->
+ <path d="M205 221 389 32H850v189" fill="url(#dots)" opacity=".19"/>
+ <path d="M320 273 505 10h53L373 273zm73 0L578 10h20L413 273zm40 0L618 10h9L442 273z" fill="url(#fade)" opacity=".27"/>
+ <path d="M490 79 850 55v21zm-276 64 636-45v9zm-213 78 849-91v18zm30 52 819-16v4z" fill="url(#fade)" opacity=".56"/>
+ <ellipse cx="446" cy="253" rx="407" ry="10" fill="#050508"/>
+ <path fill="url(#carbon)" d="M626 166 716 61l66-6-12 120-52 29-24 28H244l-73-25-143 28 7-20 329-55z"/>
+ <!-- Rear aerofoil and diffuser -->
+ <path d="m686 57 118-4-11 13-94 5-1 6 91-3-9 12-83 5z" fill="#060609" stroke="#56545a" stroke-width="2"/>
+ <path d="m712 53 84-3-12 21-5 61-52 4-22-40z" fill="url(#red)"/>
+ <path d="m725 77 57-4-4 54-46 5z" fill="#141318"/>
+ <path d="m740 83 36-2-4 8-36 2zm-6 13 37-2-3 6-36 2z" fill="#f13427"/>
+ <path d="M755 156h44l-34 24 24 3-16 16-70 18-92 27H269l-51-24 409-8z" fill="url(#carbon)" stroke="#484950"/>
+ <!-- Cockpit, driver and halo -->
+ <path d="m338 148 40-18 75-10 33-41 21 6-15 67z" fill="#07070b"/>
+ <path d="M399 124q-1-29 25-29 23 4 20 31l-28 8z" fill="#ffb81e"/>
+ <path d="m396 109 33-4-5 10-27 3z" fill="#151a25"/>
+ <path d="m401 105 33-5m-32 21 35-3" stroke="#ed3421" stroke-width="4"/>
+ <path d="M375 139 366 99q-1-6 14-7l66-3q10 1 13 11l-5 28" fill="none" stroke="#0a0a0c" stroke-width="10"/>
+ <path d="M370 111 366 97q2-5 16-5l61-3q9-1 13 5" stroke="#74747e" stroke-width="2" fill="none"/>
+ <path d="m343 141-3-25-23 1 2-10 27-1 5 32" fill="url(#red)"/>
+ <!-- Nose and engine cover -->
+ <path fill="url(#red)" d="m35 215 80-27 166-36 80-20 70-7 28-28 5-33 27-4 58 27 72 47 64 25-48 56-304 16-62-36-142 10-64 16z"/>
+ <path d="m457 101 7-37 25-4 29 15-45-2z" fill="#fc4936"/>
+ <path d="m459 85 5-21 13 2-8 22z" fill="#07070a"/>
+ <path d="m491 60 95 27 38 47z" fill="#1b1c22"/>
+ <path d="M281 152 408 127l-36 21-89 22-210 37z" fill="#ff6146"/>
+ <path d="M249 195 350 165l29-29 62-12 21-28 90 18 94 48-115 37-120 20-64-5z" fill="url(#red)"/>
+ <path d="m493 92 92 28 45 27-103-33z" fill="url(#vents)"/>
+ <!-- Undercut and sidepod -->
+ <path d="m332 159 51-21 89-8 63 5-147 20-18 47-50-8z" fill="#19070b"/>
+ <path d="m330 157 57-14 97-10 82 7 73 20-54 22-76-7-42 22-64 27-64-10 31-52z" fill="url(#red)"/>
+ <path d="M355 214q81 2 141-43l131 2-27 49H375z" fill="#19070a"/>
+ <path d="M375 217q133-20 154-37l83 4-8 34z" fill="#0a0a0e"/>
+ <path d="m307 190 31 27 240 6 26-6 9 13-295-2z" fill="#ff2d1d"/>
+ <path d="m356 210 20-46 16-3-18 49zm25-2 20-48 9-1-19 46zm19-5 18-45 5-1-16 43z" fill="#fff2e9"/>
+ <path d="m280 173-47 20 86 16 11-49z" fill="url(#carbon)"/>
+ <path d="M51 210 209 178l108 42m-221-9 128-9 68-31" stroke="#101015" fill="none" stroke-width="6"/>
+ <!-- Front wing -->
+ <path d="m13 240 128-23 77 22-4 9H20z" fill="url(#carbon)" stroke="#4a4b51"/>
+ <path d="m14 231 87-21 19 22 28 10-122 1z" fill="url(#red)"/>
+ <path d="m19 236 85-12 5 6-80 9z" fill="#0e0e12"/>
+ <path d="m39 221 81-20 14 3-23 8z" fill="#fa3528"/>
+ <use xlink:href="#wheel" transform="translate(213 184) scale(.98)"/>
+ <use xlink:href="#wheel" transform="translate(674 182) scale(1.03)"/>
+</svg>

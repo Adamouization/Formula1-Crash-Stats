@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="#ff4039">
+  <g transform="matrix(1 0 -.2 1 1.6 4)">
+    <path fill-rule="evenodd" d="M0 0h2.5q2 0 2 2v4q0 2-2 2H0zm1.5 1.5v5h.8q.7 0 .7-.8V2.3q0-.8-.7-.8z"/>
+    <path d="M5.4 8V0h1.4l1.8 4V0H10v8H8.6L6.8 4v4z"/>
+    <path d="M11 8V0h3.4v1.5h-1.9V3h1.7v1.5h-1.7V8z"/>
+  </g>
+</svg>

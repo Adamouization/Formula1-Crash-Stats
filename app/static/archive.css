@@ -25,6 +25,7 @@ nav,.toolbar,.legend,.range,.footnote,.pager,footer,.numbers{display:flex;align-
 nav{height:72px;gap:34px;color:#bbbec9;font-size:13px;font-weight:550}
 nav a:hover,.active,footer a:hover{color:white}
 .brand{display:flex;align-items:center;gap:4px;margin-right:auto;color:white;font:italic 800 26px Grid,sans-serif}
+.brand,.hero h1{text-transform:uppercase}
 .brand img{width:3.25em}
 .navlink{height:100%;display:grid;align-items:center;position:relative}
 .active:after{content:"";position:absolute;bottom:-1px;width:100%;height:3px;background:var(--red)}
@@ -102,6 +103,11 @@ td:nth-child(5),.record .spins{color:var(--gold)}
 .pager span,footer span{margin-right:auto}
 footer{padding:10px 0 42px;color:var(--dim);font-size:13px;gap:20px}
 footer a,dialog a{text-decoration:underline;text-underline-offset:3px}
+#switch-view:not([hidden]){display:flex;align-items:center;gap:9px}
+#switch-view i{width:38px;padding:3px;background:#545966;border-radius:12px}
+#switch-view i::before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:white}
+#switch-view[aria-checked=true] i{background:#c92e27}
+#switch-view[aria-checked=true] i::before{transform:translateX(16px)}
 dialog{background:var(--panel);border:1px solid #363843;color:white;border-radius:14px;width:min(94vw,640px);padding:28px;max-height:83dvh}
 dialog::backdrop{background:#030408bf;backdrop-filter:blur(5px)}
 dialog form{float:right}

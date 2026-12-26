@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Formula 1 Crash Stats · DNF Archive</title>
+  <title>Formula 1 DNF Stats</title>
   <meta name="description" content="Explore Formula 1 crash retirements, spins and other DNFs season by season, from 1950 through 2026. Inspect each retirement by driver, race and reason.">
   <link rel="icon" type="image/svg+xml" sizes="any" href="{% static 'dnf-icon.svg' %}">
   <link rel="stylesheet" href="{% static 'archive.css' %}">
@@ -14,7 +14,7 @@
 <body>
   <header id="archive" tabindex="-1">
     <nav class="wrap">
-      <a class="brand" href="/" aria-label="DNF Archive"><img src="{% static 'dnf.svg' %}" alt="DNF">ARCHIVE</a>
+      <a class="brand" href="/" aria-label="F1 DNF Stats">F1 <img src="{% static 'dnf.svg' %}" alt="DNF"> Stats</a>
       <a class="navlink active" href="#explorer">Explorer</a>
       <a class="navlink" href="#seasons">Season data</a>
       <a href="#methodology">Methodology</a>
@@ -37,7 +37,7 @@
     <section class="hero">
       <img class="car" src="{% static 'car.svg' %}" alt="">
       <div class="kicker"><i></i> WORLD CHAMPIONSHIP &nbsp; / &nbsp; 1950–2026</div>
-      <h1>FORMULA 1 <em>CRASH STATS</em></h1>
+      <h1>Formula 1 <em>DNF Stats</em></h1>
       <div class="numbers">
         <span><b>{{ seasons|length }}</b> seasons</span>
         <span><b>{{ totals.races }}</b> races</span>
@@ -144,7 +144,9 @@
     <span>Adapted from <a href="https://github.com/f1db/f1db/releases/tag/{{ version }}">F1DB {{ version }}</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
     <a href="#methodology">Methodology</a>
     <a href="https://github.com/Adamouization/Formula1-Crash-Stats">GitHub ↗</a>
-    <button id="switch-view" hidden>original pre-LLM view</button>
+    <button id="switch-view" role="switch" aria-label="Original website" aria-checked="false" hidden>
+      New <i aria-hidden="true"></i> Original
+    </button>
   </footer>
   <dialog id="methodology" aria-labelledby="method-title">
     <form method="dialog"><button aria-label="Close">×</button></form>

@@ -17,8 +17,8 @@ def exercise(browser, width):
     get = page.locator
     activate = page.tap if mobile else page.click
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    expect(page.get_by_role("link", name="DNF Archive", exact=True)).to_be_visible()
-    expect(get(".brand")).to_have_text("ARCHIVE")
+    expect(page.get_by_role("link", name="F1 DNF Stats", exact=True)).to_be_visible()
+    expect(get(".hero h1")).to_have_text("Formula 1 DNF Stats")
     expect(get('a[download], a[href*="seasons.csv"]')).to_have_count(0)
     expect(get(".bar")).to_have_count(77)
     if not mobile:
@@ -58,8 +58,8 @@ def exercise(browser, width):
     activate("nav a[href='#methodology']")
     expect(get("#methodology")).to_be_visible()
     activate("#methodology form button")
-    switch = get("#switch-view")
-    expect(switch).to_have_text("original pre-LLM view")
+    switch = page.get_by_role("switch", name="Original website")
+    expect(switch).not_to_be_checked()
     activate("#switch-view")
     expect(get("#original")).to_be_in_viewport()
     expect(get(".brand")).to_be_hidden()
@@ -91,7 +91,7 @@ def exercise(browser, width):
     page.reload()
     expect(get("#original")).to_be_visible()
     activate('[data-key="dns"]')
-    expect(switch).to_have_text("Return to current view")
+    expect(switch).to_be_checked()
     activate("#switch-view")
     expect(get(".brand")).to_be_in_viewport()
     expect(get("#help")).to_be_hidden()
@@ -100,7 +100,9 @@ def exercise(browser, width):
     expect(get("tbody tr").first).to_contain_text("2026")
     page.go_back()
     expect(get("#original")).to_be_visible()
+    expect(switch).to_be_checked()
     page.go_forward()
+    expect(switch).not_to_be_checked()
     expect(get(".brand")).to_be_visible()
     assert not failures, failures
     context.close()

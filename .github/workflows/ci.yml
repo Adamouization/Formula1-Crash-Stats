@@ -54,6 +54,6 @@ jobs:
           finally:
               response.close()
           assert statuses == ["200 OK"], statuses
-          assert b"DNF Archive" in body
+          assert b"Formula 1 DNF Stats" in body
           assert b"/static/archive.css" in body
           PY

@@ -269,7 +269,7 @@ function navigate() {
   if (original !== showOriginal) {
     original = showOriginal;
     document.body.classList.toggle("original", original);
-    switchView.textContent = original ? "Return to current view" : "original pre-LLM view";
+    switchView.setAttribute("aria-checked", String(original));
     page = 0;
     if (!original && statuses.includes(sortKey)) sortBy($('[data-key="year"]'));
     else renderRows();

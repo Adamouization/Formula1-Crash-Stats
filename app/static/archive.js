@@ -7,6 +7,9 @@ const groups = all("[data-group]");
 const first = seasons[0].year;
 const last = seasons.at(-1).year;
 const chart = $("#chart");
+const statuses = ["nc", "dsq", "dns", "dnq", "dnpq", "dnp", "ex"];
+const switchView = $("#switch-view");
+let original = false;
 const start = $("#start");
 const end = $("#end");
 const pressed = button => button.getAttribute("aria-pressed") === "true";
@@ -117,8 +120,9 @@ function renderRows() {
   rows.sort((a, b) => direction * (a[sortKey] - b[sortKey]) || b.year - a.year);
   const body = $("tbody");
   body.replaceChildren();
-  const offset = page * 10;
-  rows.slice(offset, offset + 10).forEach(s => {
+  const size = original ? Number($("#length").value) : 10;
+  const offset = page * size;
+  rows.slice(offset, offset + size).forEach(s => {
     const row = element(body, "tr", "");
     const button = element(element(row, "td", ""), "button", "", `${s.year} ↗`);
     button.setAttribute("aria-label", `Open ${s.year} details`);
@@ -126,13 +130,16 @@ function renderRows() {
     for (const n of [s.races, s.dnf, s.crashes, s.spins, s.other, s.average.toFixed(2), s.classified]) {
       element(row, "td", "", n);
     }
+    if (original) {
+      for (const key of statuses) element(row, "td", "", s[key]);
+    }
   });
   $("#count").textContent = rows.length;
   $("#results").textContent = rows.length
-    ? `${offset + 1}–${Math.min(rows.length, offset + 10)} of ${rows.length} seasons`
+    ? `${offset + 1}–${Math.min(rows.length, offset + size)} of ${rows.length} seasons`
     : "No seasons found in this range";
   $("#prev").disabled = !page;
-  $("#next").disabled = offset + 10 >= rows.length;
+  $("#next").disabled = offset + size >= rows.length;
 }
 
 function updateRange() {
@@ -179,17 +186,23 @@ for (const button of all("[data-metric]")) {
     draw();
   };
 }
+for (const key of statuses) {
+  const header = element($("thead tr"), "th", "original-only");
+  element(header, "button", "", key.toUpperCase()).dataset.key = key;
+}
+function sortBy(button) {
+  direction = sortKey === button.dataset.key ? -direction : -1;
+  sortKey = button.dataset.key;
+  $("th[aria-sort]").removeAttribute("aria-sort");
+  button.parentElement.setAttribute("aria-sort", direction === 1 ? "ascending" : "descending");
+  page = 0;
+  renderRows();
+}
 for (const button of all("[data-key]")) {
-  button.onclick = () => {
-    direction = sortKey === button.dataset.key ? -direction : -1;
-    sortKey = button.dataset.key;
-    $("th[aria-sort]").removeAttribute("aria-sort");
-    button.parentElement.setAttribute("aria-sort", direction === 1 ? "ascending" : "descending");
-    page = 0;
-    renderRows();
-  };
+  button.onclick = () => sortBy(button);
 }
 $("#year").oninput = () => { page = 0; renderRows(); };
+$("#length").onchange = () => { page = 0; renderRows(); };
 $("#prev").onclick = () => { page--; renderRows(); };
 $("#next").onclick = () => { page++; renderRows(); };
 
@@ -203,7 +216,7 @@ async function openSeason(s) {
   $("#details p").textContent = `${s.races} races · ${s.crashes} crashes · ${s.spins} spins · ${s.other} other DNFs`;
   $("#statuses").textContent = [
     `${s.classified} classified`,
-    ...["nc", "dsq", "dns", "dnq", "dnpq", "dnp", "ex"].filter(k => s[k]).map(k => `${s[k]} ${k.toUpperCase()}`),
+    ...statuses.filter(k => s[k]).map(k => `${s[k]} ${k.toUpperCase()}`),
   ].join(" · ");
   query.value = "";
   query.oninput = null;
@@ -247,10 +260,27 @@ for (const dialog of all("dialog")) {
   };
 }
 const method = $("#methodology");
+switchView.hidden = false;
+switchView.onclick = () => { location.hash = original ? "archive" : "original"; };
+
 function navigate() {
+  const target = document.getElementById(location.hash.slice(1));
+  const showOriginal = Boolean(target?.closest(".original-only"));
+  if (original !== showOriginal) {
+    original = showOriginal;
+    document.body.classList.toggle("original", original);
+    switchView.textContent = original ? "Return to current view" : "original pre-LLM view";
+    page = 0;
+    if (!original && statuses.includes(sortKey)) sortBy($('[data-key="year"]'));
+    else renderRows();
+    // The browser may have tried to scroll while the destination was hidden.
+    target?.focus();
+    target?.scrollIntoView();
+  }
   if (location.hash === "#methodology") method.showModal();
   else method.close();
-  all(".navlink").forEach(link => link.classList.toggle("active", link.hash === (location.hash || "#explorer")));
+  const active = location.hash === "#archive" ? "#explorer" : location.hash || "#explorer";
+  all(".navlink").forEach(link => link.classList.toggle("active", link.hash === active));
 }
 method.onclose = () => {
   if (location.hash === "#methodology") history.replaceState(null, "", location.pathname);

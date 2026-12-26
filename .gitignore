@@ -1,5 +1,4 @@
 # Local files
-.vercel/
 .env.*
 staticfiles/
 node_modules/

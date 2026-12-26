@@ -1,0 +1,100 @@
+/* Original Formula 1 DNF Stats theme, adapted from Adam Jaamour's 2019 layout. */
+body:not(.original) .original-only,
+.original :is(#archive, .hero, #seasons h2, footer > a) { display: none; }
+footer { flex-wrap: wrap; }
+:is(#archive, #original, .information section):focus { outline: none; }
+
+.original {
+  min-height: 100vh;
+  padding: 10px;
+  background: linear-gradient(#0004, #0004), #12151a url(original.jpeg) center / cover fixed;
+  font: 17px "Courier New", Helvetica, sans-serif;
+  color: white;
+}
+.original .wrap { width: min(100%, 1366px); }
+.original header { border: 0; }
+.original nav {
+  height: auto;
+  padding-top: 26px;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 0;
+  font: 20px "Courier New", Helvetica, sans-serif;
+  color: white;
+}
+.original h1 { margin: 0 auto 0 0; font: bold 40px "Courier New", Helvetica, sans-serif; }
+.original nav a { display: block; padding: 14px 16px; }
+.original nav > a:hover { background: #ddd; color: black; }
+.original p { margin-block: 1em; }
+.original a:not(nav a) { text-decoration: underline; }
+.welcome { background: #0004; }
+.original .panel { border: none; border-radius: 0; margin: 0; background: none; }
+.original .panel::before, .information section::before {
+  content: "";
+  display: block;
+  height: 1px;
+  margin-block: 30px;
+  background: linear-gradient(to right, transparent, white, transparent);
+}
+
+/* Keep the archive's interactive plot on the original white chart canvas. */
+.original #explorer {
+  --dim: #41464d;
+  --rule: #ddd;
+  --red: #287cca;
+  --gold: #e39920;
+  --steel: #62b79e;
+  color: #222;
+  font-family: Arial, sans-serif;
+}
+.original #explorer > div { background: white; }
+.original .legend { margin: 0; padding-block: 14px 23px; }
+.original :is(.legend button, .footnote strong) { color: #222; }
+.original .grid { border-color: #ddd; border-style: solid none none; }
+.original .plot svg { stroke: #34345e; filter: none; }
+.original .bar:is(:hover, :focus-visible) { background: #0001; filter: brightness(.88); }
+.original #explorer :focus-visible, .original td :focus-visible { outline-color: #287cca; }
+.original .modes { background: #eee; border-radius: 0; }
+.original .modes button:hover { background: #555; }
+.original #reset { color: #9d2419; }
+.original :is(select, .search, .pager button, #switch-view) {
+  background: white;
+  border: 1px solid #aaa;
+  border-radius: 2px;
+  color: #111;
+}
+.original select { padding: 5px; }
+.original .search input { color: black; width: 14ch; }
+.original .search input::placeholder { color: #555; }
+.original #seasons .toolbar { padding: 0; justify-content: space-between; font-size: 1em; }
+.original .scroll { margin-top: 6px; }
+.original table { font-size: 1em; }
+.original :is(th, td) { padding: 8px 6px; text-align: center; }
+.original th { background: #151515aa; font-size: .85em; }
+.original th:first-child { background: #161616; }
+.original th button { color: white; }
+.original td { background: white; color: black; border: 1px solid #ddd; }
+.original tr:nth-child(odd) td { background: #f7f7f7; }
+.original tbody tr:hover td { background: #eaeaea; }
+.original td button { color: black; font-style: italic; }
+.original .pager { padding-inline: 0; color: white; font-size: .9em; }
+.original #results { font-style: italic; }
+.original :is(.pager, footer) button:enabled:hover { background: #ddd; }
+
+.information { margin-block: 20px; padding: 1px 20px 24px; background: #0009; line-height: 1.45; }
+.information h2 { font-size: 1.7em; letter-spacing: normal; }
+.original footer, .credits { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.original footer { background: #0007; padding: 12px 20px; color: white; font-size: 1em; gap: 12px; }
+.credits { width: 100%; }
+
+@media (max-width: 850px) {
+  .original { font-size: 15px; }
+  .original nav { padding-top: 0; font-size: 1em; justify-content: space-between; }
+  .original h1 { width: 100%; font-size: clamp(22px, 7vw, 40px); }
+  .original nav a { padding: 12px 4px; }
+  .original :is(.toolbar, .legend) { flex-wrap: wrap; }
+  .original .pager { font-size: 12px; }
+  .original #results { width: 100%; }
+  .original .information, .original footer { padding-inline: 12px; }
+  .original .legend { padding-block: 8px 14px; }
+}

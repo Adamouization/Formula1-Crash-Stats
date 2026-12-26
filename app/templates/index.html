@@ -8,16 +8,30 @@
   <meta name="description" content="Explore Formula 1 crash retirements, spins and other DNFs season by season, from 1950 through 2026. Inspect each retirement by driver, race and reason.">
   <link rel="icon" type="image/svg+xml" sizes="any" href="{% static 'dnf-icon.svg' %}">
   <link rel="stylesheet" href="{% static 'archive.css' %}">
+  <link rel="stylesheet" href="{% static 'original.css' %}">
   <script defer src="{% static 'archive.js' %}"></script>
 </head>
 <body>
-  <header>
+  <header id="archive" tabindex="-1">
     <nav class="wrap">
       <a class="brand" href="/" aria-label="DNF Archive"><img src="{% static 'dnf.svg' %}" alt="DNF">ARCHIVE</a>
       <a class="navlink active" href="#explorer">Explorer</a>
       <a class="navlink" href="#seasons">Season data</a>
       <a href="#methodology">Methodology</a>
     </nav>
+  </header>
+  <header id="original" class="original-only wrap" tabindex="-1">
+    <nav>
+      <h1><a href="#original">Formula 1 DNF Stats</a></h1>
+      <a href="#help">Help</a>
+      <a href="#about">About</a>
+      <a href="#privacy">Privacy Policy</a>
+    </nav>
+    <div class="welcome">
+      <p>This website gathers statistics about the DNFs that occurred throughout the Formula 1 seasons, from {{ seasons.0.year }} to {% with latest=seasons|last %}{{ latest.year }}{% endwith %}.</p>
+      <p>The original site used Wikipedia season pages. This view uses the same F1DB results as the current archive, covering {{ totals.dnf }} DNFs in {{ totals.races }} championship races. Select a season to see who retired and why.</p>
+      <p>If you have any suggestions or critiques, or if you experienced bugs, please post them <a href="https://github.com/Adamouization/Formula1-Crash-Stats/issues/new">here</a>.</p>
+    </div>
   </header>
   <main class="wrap">
     <section class="hero">
@@ -59,6 +73,11 @@
     <section class="panel" id="seasons">
       <div class="toolbar">
         <h2>Season data <small id="count">{{ seasons|length }}</small></h2>
+        <label class="original-only">Show
+          <select id="length" aria-label="Rows per page">
+            <option>10</option><option selected>15</option><option>25</option><option>50</option><option value="{{ seasons|length }}">All</option>
+          </select> entries
+        </label>
         <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
           <input id="year" type="search" inputmode="numeric" maxlength="4" placeholder="Find season" aria-label="Find season">
         </label>
@@ -82,11 +101,50 @@
       </div>
       <div class="pager"><span id="results" aria-live="polite"></span><button id="prev">Previous</button><button id="next">Next</button></div>
     </section>
+    <div class="original-only information">
+      <section id="help" tabindex="-1">
+        <h2>Guide: help on how to use the website</h2>
+        <h3>Chart</h3>
+        <ul>
+          <li>Select a cause in the legend to hide or show it. Choose the first and last seasons to zoom in.</li>
+          <li>Per race divides the selected DNFs by the season’s race count. The line averages the five seasons ending in each year, including earlier seasons outside the range.</li>
+          <li>Select a bar or a year in the table to search results by driver, race or reason.</li>
+        </ul>
+        <h3>Table</h3>
+        <p>Click a column heading to sort. Choose how many seasons to show or search by year. Scroll sideways for all columns. The table includes every cause within the selected years.</p>
+        <h3>Dictionary</h3>
+        <p>DNF means Did Not Finish. F1DB counts each driver result marked DNF once. Crashes include accidents, collisions and resulting damage. Spins are separate. Other DNFs include mechanical issues and withdrawals.</p>
+        <p>These results are separate from DNFs: NC (Not Classified), DSQ (Disqualified), DNS (Did Not Start), DNQ (Did Not Qualify), DNPQ (Did Not Pre-Qualify), DNP (Did Not Practice) and EX (Excluded).</p>
+        <a href="#original">Back to top ↑</a>
+      </section>
+      <section id="about" tabindex="-1">
+        <h2>About</h2>
+        <p><a href="https://adam.jaamour.com/">Adam Jaamour</a> built Formula 1 DNF Stats in Python. The original Flask site paired Highcharts with DataTables. Today Django serves the archive and JavaScript draws the chart and table.</p>
+        <p>We group driver results from championship races, including the Indianapolis 500 when it counted towards the championship. Sprints are excluded. Shared drives count per result.</p>
+        <a href="https://github.com/Adamouization/Formula1-Crash-Stats">Find the project on GitHub</a> · <a href="#original">Back to top ↑</a>
+      </section>
+      <section id="privacy" tabindex="-1">
+        <h2>Privacy Policy for Formula 1 DNF Stats</h2>
+        <p>The app uses no analytics or tracking cookies. Searches run in your browser. Opening a season requests that year’s results from this site.</p>
+        <p>For privacy questions, contact <a href="mailto:hello@jaamour.com">hello@jaamour.com</a>.</p>
+        <a href="#original">Back to top ↑</a>
+      </section>
+    </div>
   </main>
   <footer class="wrap">
+    <div class="original-only credits">
+      <p>My other websites:
+        <a href="https://www.toonstyleai.app/?ref=f1dnfstats">Toon Style AI</a> ·
+        <a href="https://www.globeflix.app/?ref=f1dnfstats">GlobeFlix</a> ·
+        <a href="https://adam.jaamour.com/?ref=f1dnfstats">Portfolio</a> ·
+        <a href="https://adamouization.github.io/?ref=f1dnfstats">Retro Blog</a>
+      </p>
+      <p>Built with Python and ❤ by <a href="https://adam.jaamour.com/">Adam Jaamour</a> © {% now "Y" %}</p>
+    </div>
     <span>Adapted from <a href="https://github.com/f1db/f1db/releases/tag/{{ version }}">F1DB {{ version }}</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
     <a href="#methodology">Methodology</a>
     <a href="https://github.com/Adamouization/Formula1-Crash-Stats">GitHub ↗</a>
+    <button id="switch-view" hidden>original pre-LLM view</button>
   </footer>
   <dialog id="methodology" aria-labelledby="method-title">
     <form method="dialog"><button aria-label="Close">×</button></form>

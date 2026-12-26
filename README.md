@@ -39,13 +39,17 @@ Derived from [F1DB v2026.23.0](https://github.com/f1db/f1db/releases/tag/v2026.2
 
 The original Flask application read manually saved Wikipedia HTML for 1950–2021, including non-starts and qualifying failures in its DNF total. Those files remain in `app/raw_data/` for historical reference. Their counts are not mixed with this series. See [UPDATE.md](UPDATE.md) for reproducibility.
 
-## Vercel
+## Fly.io
 
-Use Vercel's [native Django preset](https://vercel.com/docs/frameworks/full-stack/django) at the repository root. `vercel.json` sets the framework. The [Python runtime](https://vercel.com/docs/functions/runtimes/python#dependencies) installs runtime dependencies from `pyproject.toml` and `uv.lock`. `manage.py` points to `app.settings`, with `app.wsgi.application` and `STATIC_ROOT` for automatic `collectstatic`. Leave install/build/output overrides empty. The two generated JSON files must be committed. `.vercelignore` excludes the original archive, obsolete images and development files. No persistent filesystem or database is required.
+`fly.toml` targets the existing [f1-dnf-stats](https://f1-dnf-stats.fly.dev/) app. The Docker image installs locked dependencies, collects static files for WhiteNoise and runs Django with Gunicorn on port 8080. Keep both generated JSON files in `app/data/` committed. No volume or database is required.
 
-Before deploying, configure **`DJANGO_SECRET_KEY`** as a long random secret in both Preview and Production. Generate one per environment with `uv run --locked python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`. Do not commit secrets. Enable Vercel system environment variables: `VERCEL` forces debug off; `VERCEL_URL`, `VERCEL_BRANCH_URL` and `VERCEL_PROJECT_PRODUCTION_URL` supply exact allowed hostnames. Add any other aliases or custom domains via comma-separated `DJANGO_ALLOWED_HOSTS` (hostnames only). A missing production key prevents startup.
+From the repository root, check `fly secrets list`. If `DJANGO_SECRET_KEY` is missing, stage it once before deploying:
 
-Outside Vercel, set `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS` explicitly for production. The app requires HTTPS and trusts the forwarded protocol on Vercel. Verify with:
+```bash
+fly secrets set --stage DJANGO_SECRET_KEY="$(openssl rand -hex 48)"
+```
+
+Run `fly deploy` to release. Fly supplies `FLY_APP_NAME`, which disables debug mode, allows the app's `.fly.dev` hostname and enables HTTPS detection behind Fly Proxy. Set `DJANGO_ALLOWED_HOSTS` for additional comma-separated custom hostnames. A missing production key prevents startup. To verify locally with these environment variables set:
 
 ```bash
 uv run --locked manage.py check --deploy
@@ -54,7 +58,7 @@ uv run --locked manage.py collectstatic --noinput
 
 The default one-year HSTS policy is host-only. Django warns about subdomains and preload (W005/W021). Set `DJANGO_HSTS_SUBDOMAINS=1` only when all subdomains support HTTPS. Additionally set `DJANGO_HSTS_PRELOAD=1` only if the domain owner intends to opt into preloading. These settings do not submit a domain to the preload list.
 
-After an authorized preview deployment, verify `/`, `/static/car.svg`, `/api/seasons/2026/`, CSV and a custom-domain request before redirecting traffic. Existing hosting accounts and DNS are separate from this repository.
+After deployment, check `fly status`, `/`, `/static/car.svg`, `/api/seasons/2026/` and `/seasons.csv`.
 
 ## Credits
 

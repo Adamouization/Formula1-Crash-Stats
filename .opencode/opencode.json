@@ -1,0 +1,11 @@
+{
+  "mcp": {
+    "servers": {
+      "fly-io": {
+        "type": "remote",
+        "url": "https://mcp.fly.io",
+        "disabled": false
+      }
+    }
+  }
+}
